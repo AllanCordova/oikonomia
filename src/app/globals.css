@@ -17,3 +17,46 @@ body {
   color: var(--color-ink);
   font-family: var(--font-sans);
 }
+
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-sheet {
+  animation: sheet-in 180ms ease-out;
+}
+
+.animate-fade {
+  animation: fade-in 160ms ease-out;
+}
+
+.animate-pop {
+  animation: pop-in 160ms ease-out;
+}

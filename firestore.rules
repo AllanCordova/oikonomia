@@ -2,28 +2,265 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    function signedIn() {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: staff
+    // Document ID: Auth uid
+    // Fields:
+    //   - role: string (required, 'church-admin' | 'staff')
+    //   - email: string (optional, 3..120)
+    //   - updatedAt: timestamp (required)
+    //
+    // Collection: basketStock
+    // Document ID: current
+    // Fields:
+    //   - available: int (required, 0..100000)
+    //   - updatedAt: timestamp (required)
+    //
+    // Collection: basketBatches
+    // Document ID: auto
+    // Fields:
+    //   - quantity: int (required, 1..10000)
+    //   - direction: string (required, 'in' | 'out')
+    //   - note: string (optional, 1..200)
+    //   - createdAt: timestamp (required, immutable)
+    //   - createdBy: string (required, immutable, auth uid)
+    //
+    // Collection: basketDistributions
+    // Document ID: auto
+    // Fields:
+    //   - takenByName: string (required, 1..80)
+    //   - takenAt: timestamp (required)
+    //   - quantity: int (required, 1..1000)
+    //   - recipientName: string (optional, 1..80)
+    //   - phone: string (optional, 8..20)
+    //   - deleted: bool (required)
+    //   - deletedAt: timestamp (optional, required when deleted == true)
+    //   - createdAt: timestamp (required, immutable)
+    //   - updatedAt: timestamp (required)
+    //   - createdBy: string (required, immutable, auth uid)
+    //
+    // people, books and loans stay on authenticated access until each
+    // domain gets its own rules. basketItems is closed.
+    //
+    // ===============================================================
+
+    function isAuthenticated() {
       return request.auth != null;
     }
 
-    match /people/{personId} {
-      allow read, write: if signedIn();
+    function staffPath(uid) {
+      return /databases/$(database)/documents/staff/$(uid);
     }
 
-    match /books/{bookId} {
-      allow read, write: if signedIn();
+    function stockPath() {
+      return /databases/$(database)/documents/basketStock/current;
     }
 
-    match /loans/{loanId} {
-      allow read, write: if signedIn();
+    function isChurchAdmin() {
+      return isAuthenticated()
+        && exists(staffPath(request.auth.uid))
+        && get(staffPath(request.auth.uid)).data.role == 'church-admin';
     }
 
-    match /basketItems/{itemId} {
-      allow read, write: if signedIn();
+    function isValidOptionalString(data, field, minLen, maxLen) {
+      return !(field in data) ||
+        (data[field] is string &&
+          data[field].size() >= minLen &&
+          data[field].size() <= maxLen);
+    }
+
+    function isRecent(time) {
+      return time is timestamp &&
+        time > request.time - duration.value(5, 'm') &&
+        time <= request.time;
+    }
+
+    function isValidStaff(data) {
+      return data.keys().hasOnly(['role', 'email', 'updatedAt']) &&
+        data.keys().hasAll(['role', 'updatedAt']) &&
+        data.role in ['church-admin', 'staff'] &&
+        isValidOptionalString(data, 'email', 3, 120) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidStock(data) {
+      return data.keys().hasOnly(['available', 'updatedAt']) &&
+        data.keys().hasAll(['available', 'updatedAt']) &&
+        data.available is int &&
+        data.available >= 0 &&
+        data.available <= 100000 &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidBatch(data) {
+      return data.keys().hasOnly(['quantity', 'direction', 'note', 'createdAt', 'createdBy']) &&
+        data.keys().hasAll(['quantity', 'direction', 'createdAt', 'createdBy']) &&
+        data.quantity is int &&
+        data.quantity >= 1 &&
+        data.quantity <= 10000 &&
+        data.direction in ['in', 'out'] &&
+        isValidOptionalString(data, 'note', 1, 200) &&
+        data.createdAt is timestamp &&
+        data.createdBy is string &&
+        data.createdBy.size() > 0 &&
+        data.createdBy.size() <= 128;
+    }
+
+    function isValidDistribution(data) {
+      return data.keys().hasOnly([
+          'takenByName',
+          'takenAt',
+          'quantity',
+          'recipientName',
+          'phone',
+          'deleted',
+          'deletedAt',
+          'createdAt',
+          'updatedAt',
+          'createdBy'
+        ]) &&
+        data.keys().hasAll([
+          'takenByName',
+          'takenAt',
+          'quantity',
+          'deleted',
+          'createdAt',
+          'updatedAt',
+          'createdBy'
+        ]) &&
+        data.takenByName is string &&
+        data.takenByName.size() >= 1 &&
+        data.takenByName.size() <= 80 &&
+        data.takenAt is timestamp &&
+        data.quantity is int &&
+        data.quantity >= 1 &&
+        data.quantity <= 1000 &&
+        isValidOptionalString(data, 'recipientName', 1, 80) &&
+        isValidOptionalString(data, 'phone', 8, 20) &&
+        data.deleted is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp &&
+        data.createdBy is string &&
+        data.createdBy.size() > 0 &&
+        data.createdBy.size() <= 128 &&
+        (
+          (data.deleted == false && !('deletedAt' in data)) ||
+          (data.deleted == true && data.deletedAt is timestamp)
+        );
+    }
+
+    function stockExists() {
+      return exists(stockPath());
+    }
+
+    function stockAvailable() {
+      return get(stockPath()).data.available;
+    }
+
+    function stockAvailableAfter() {
+      return getAfter(stockPath()).data.available;
+    }
+
+    match /staff/{userId} {
+      allow get: if isAuthenticated() &&
+        (request.auth.uid == userId || isChurchAdmin());
+      allow list: if isChurchAdmin();
+      allow create: if isChurchAdmin() &&
+        userId != request.auth.uid &&
+        isValidStaff(request.resource.data) &&
+        isRecent(request.resource.data.updatedAt);
+      allow update: if isChurchAdmin() &&
+        userId != request.auth.uid &&
+        isValidStaff(request.resource.data) &&
+        isRecent(request.resource.data.updatedAt);
+      allow delete: if false;
+    }
+
+    match /basketStock/{stockId} {
+      allow read: if isAuthenticated() && stockId == 'current';
+      allow create: if isChurchAdmin() &&
+        stockId == 'current' &&
+        isValidStock(request.resource.data) &&
+        isRecent(request.resource.data.updatedAt);
+      allow update: if isChurchAdmin() &&
+        stockId == 'current' &&
+        isValidStock(request.resource.data) &&
+        isRecent(request.resource.data.updatedAt);
+      allow delete: if false;
+    }
+
+    match /basketBatches/{batchId} {
+      allow read: if isAuthenticated();
+      allow create: if isChurchAdmin() &&
+        isValidBatch(request.resource.data) &&
+        request.resource.data.createdBy == request.auth.uid &&
+        isRecent(request.resource.data.createdAt) &&
+        stockExists() &&
+        (
+          (
+            request.resource.data.direction == 'in' &&
+            stockAvailableAfter() == stockAvailable() + request.resource.data.quantity
+          ) ||
+          (
+            request.resource.data.direction == 'out' &&
+            stockAvailableAfter() == stockAvailable() - request.resource.data.quantity &&
+            stockAvailableAfter() >= 0
+          )
+        );
+      allow update, delete: if false;
     }
 
     match /basketDistributions/{distributionId} {
-      allow read, write: if signedIn();
+      allow read: if isAuthenticated() &&
+        (isChurchAdmin() || resource.data.deleted == false);
+      allow create: if isChurchAdmin() &&
+        isValidDistribution(request.resource.data) &&
+        request.resource.data.deleted == false &&
+        request.resource.data.createdBy == request.auth.uid &&
+        isRecent(request.resource.data.createdAt) &&
+        isRecent(request.resource.data.updatedAt) &&
+        stockExists() &&
+        stockAvailable() >= request.resource.data.quantity &&
+        stockAvailableAfter() == stockAvailable() - request.resource.data.quantity;
+      allow update: if isChurchAdmin() &&
+        isValidDistribution(request.resource.data) &&
+        resource.data.deleted == false &&
+        request.resource.data.createdAt == resource.data.createdAt &&
+        request.resource.data.createdBy == resource.data.createdBy &&
+        isRecent(request.resource.data.updatedAt) &&
+        stockExists() &&
+        (
+          (
+            request.resource.data.deleted == false &&
+            stockAvailableAfter() == stockAvailable() - (request.resource.data.quantity - resource.data.quantity) &&
+            stockAvailableAfter() >= 0
+          ) ||
+          (
+            request.resource.data.deleted == true &&
+            request.resource.data.quantity == resource.data.quantity &&
+            stockAvailableAfter() == stockAvailable() + resource.data.quantity
+          )
+        );
+      allow delete: if false;
+    }
+
+    match /people/{personId} {
+      allow read, write: if isAuthenticated();
+    }
+
+    match /books/{bookId} {
+      allow read, write: if isAuthenticated();
+    }
+
+    match /loans/{loanId} {
+      allow read, write: if isAuthenticated();
+    }
+
+    match /basketItems/{itemId} {
+      allow read, write: if false;
     }
 
     match /{document=**} {
