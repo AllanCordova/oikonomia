@@ -43,16 +43,37 @@ Aniversários saem desta coleção. A tela não deve publicar telefone nem ano d
 
 Um empréstimo aberto reduz `available`. A devolução devolve o exemplar.
 
-## basketItems
+## staff
 
-Estoque da ação social.
+Papel da conta. O documento usa o mesmo ID do usuário no Authentication.
 
 | Campo | Tipo | Nota |
 | --- | --- | --- |
-| name | string | Item |
-| quantity | number | Quantidade atual |
-| unit | string | un, kg, pct |
-| updatedAt | string | ISO 8601 |
+| role | `church-admin` ou `staff` | Permissão |
+| email | string | Opcional, para a promoção |
+| updatedAt | timestamp | Última alteração |
+
+O primeiro `church-admin` é criado no Firebase, fora do app. Depois, só um `church-admin` promove outra conta. Ninguém altera o próprio papel.
+
+## basketStock
+
+Documento único `current`.
+
+| Campo | Tipo | Nota |
+| --- | --- | --- |
+| available | number | Cestas disponíveis, nunca negativo |
+| updatedAt | timestamp | Última alteração |
+
+## basketBatches
+
+Lote adicionado ao estoque.
+
+| Campo | Tipo | Nota |
+| --- | --- | --- |
+| quantity | number | Quantidade que entrou |
+| note | string | Opcional |
+| createdAt | timestamp | Quando entrou |
+| createdBy | string | UID de quem registrou |
 
 ## basketDistributions
 
@@ -60,13 +81,21 @@ Saída de cesta.
 
 | Campo | Tipo | Nota |
 | --- | --- | --- |
-| personId | string | Família atendida |
-| distributedAt | string | ISO 8601 |
-| items | array | `{ basketItemId, quantity }` |
-| notes | string | Opcional |
+| takenByName | string | Nome de quem pegou |
+| takenAt | timestamp | Data da retirada |
+| quantity | number | Quantas cestas |
+| recipientName | string | Opcional, para quem vai levar |
+| phone | string | Opcional |
+| deleted | boolean | Exclusão lógica |
+| deletedAt | timestamp | Preenchido na exclusão |
+| createdAt | timestamp | Criação |
+| updatedAt | timestamp | Última alteração |
+| createdBy | string | UID de quem registrou |
 
-A saída e a baixa de estoque devem acontecer juntas, para dois computadores não gastarem o mesmo item.
+A saída, a edição e a exclusão lógica atualizam `basketStock/current` na mesma operação.
 
-## Regras de acesso atuais
+## Regras de acesso
 
-Qualquer usuário autenticado pode ler e gravar essas coleções. Papéis separados (secretaria, biblioteca, ação social) entram numa etapa seguinte.
+- Qualquer conta autenticada lê a lista ativa, os lotes e o estoque.
+- Só `church-admin` grava entregas, lotes, estoque e papéis.
+- `people`, `books` e `loans` ainda esperam as regras de cada domínio.
