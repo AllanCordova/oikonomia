@@ -11,7 +11,6 @@ import { PanelLeftClose } from "lucide-react";
 import { AppHeader } from "@/components/app-header";
 import { AppNav } from "@/components/app-nav";
 import { useAuth } from "@/components/auth-provider";
-import { Tooltip } from "@/components/tooltip";
 
 const COLLAPSE_KEY = "oikonomia.sidebar-collapsed";
 const collapseListeners = new Set<() => void>();
@@ -138,23 +137,19 @@ export function AppShell({ children }: { children: ReactNode }) {
             {sidebarCollapsed ? null : (
               <p className="truncate text-sm text-muted">Gestão da igreja</p>
             )}
-            <Tooltip
-              label={sidebarCollapsed ? "Expandir painel" : "Recolher painel"}
+            <button
+              type="button"
+              onClick={toggleCollapsed}
+              aria-label={
+                sidebarCollapsed ? "Expandir painel" : "Recolher painel"
+              }
+              className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-md border border-line text-ink transition hover:bg-accent-soft md:inline-flex"
             >
-              <button
-                type="button"
-                onClick={toggleCollapsed}
-                aria-label={
-                  sidebarCollapsed ? "Expandir painel" : "Recolher painel"
-                }
-                className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-md border border-line text-ink transition hover:bg-accent-soft md:inline-flex"
-              >
-                <PanelLeftClose
-                  size={16}
-                  className={`transition-transform ${sidebarCollapsed ? "rotate-180" : ""}`}
-                />
-              </button>
-            </Tooltip>
+              <PanelLeftClose
+                size={16}
+                className={`transition-transform ${sidebarCollapsed ? "rotate-180" : ""}`}
+              />
+            </button>
           </div>
           <div className="flex-1 px-2 py-3">
             <AppNav collapsed={sidebarCollapsed} />
