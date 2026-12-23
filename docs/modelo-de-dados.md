@@ -53,7 +53,7 @@ Papel da conta. O documento usa o mesmo ID do usuário no Authentication.
 | email | string | Opcional, para a promoção |
 | updatedAt | timestamp | Última alteração |
 
-O primeiro `church-admin` é criado no Firebase, fora do app. Depois, só um `church-admin` promove outra conta. Ninguém altera o próprio papel.
+O primeiro `church-admin` é criado no Firebase, fora do app. Quem entra depois grava o próprio documento só como `staff`. Só um `church-admin` promove outra conta. Ninguém altera o próprio papel.
 
 ## basketStock
 
@@ -98,5 +98,6 @@ A saída, a edição e a exclusão lógica atualizam `basketStock/current` na me
 ## Regras de acesso
 
 - Qualquer conta autenticada lê a lista ativa, os lotes e o estoque.
-- Só `church-admin` grava entregas, lotes, estoque e papéis.
+- Só `church-admin` grava entregas, lotes, estoque e o papel de outra conta.
+- Uma conta autenticada pode gravar o próprio documento em `staff` só com o papel `staff`.
 - `people`, `books` e `loans` ainda esperam as regras de cada domínio.

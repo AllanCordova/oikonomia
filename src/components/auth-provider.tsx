@@ -16,6 +16,7 @@ import {
 } from "react";
 import { isFirebaseConfigured } from "@/lib/firebase/config";
 import { getFirebaseAuth } from "@/lib/firebase/client";
+import { ensureStaffProfile } from "@/lib/staff";
 
 type AuthContextValue = {
   configured: boolean;
@@ -40,6 +41,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const unsubscribe = onAuthStateChanged(getFirebaseAuth(), (nextUser) => {
       setUser(nextUser);
       setLoading(false);
+
+      if (nextUser) {
+        void ensureStaffProfile(nextUser.uid, nextUser.email).catch(() => {
+          // A conta já existente continua válida se o perfil não puder ser criado.
+        });
+      }
     });
 
     return unsubscribe;
