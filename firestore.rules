@@ -23,6 +23,7 @@ service cloud.firestore {
     // Document ID: auto
     // Fields:
     //   - quantity: int (required, 1..10000)
+    //   - direction: string (required, 'in' | 'out')
     //   - note: string (optional, 1..200)
     //   - createdAt: timestamp (required, immutable)
     //   - createdBy: string (required, immutable, auth uid)
@@ -95,11 +96,12 @@ service cloud.firestore {
     }
 
     function isValidBatch(data) {
-      return data.keys().hasOnly(['quantity', 'note', 'createdAt', 'createdBy']) &&
-        data.keys().hasAll(['quantity', 'createdAt', 'createdBy']) &&
+      return data.keys().hasOnly(['quantity', 'direction', 'note', 'createdAt', 'createdBy']) &&
+        data.keys().hasAll(['quantity', 'direction', 'createdAt', 'createdBy']) &&
         data.quantity is int &&
         data.quantity >= 1 &&
         data.quantity <= 10000 &&
+        data.direction in ['in', 'out'] &&
         isValidOptionalString(data, 'note', 1, 200) &&
         data.createdAt is timestamp &&
         data.createdBy is string &&
@@ -197,7 +199,17 @@ service cloud.firestore {
         request.resource.data.createdBy == request.auth.uid &&
         isRecent(request.resource.data.createdAt) &&
         stockExists() &&
-        stockAvailableAfter() == stockAvailable() + request.resource.data.quantity;
+        (
+          (
+            request.resource.data.direction == 'in' &&
+            stockAvailableAfter() == stockAvailable() + request.resource.data.quantity
+          ) ||
+          (
+            request.resource.data.direction == 'out' &&
+            stockAvailableAfter() == stockAvailable() - request.resource.data.quantity &&
+            stockAvailableAfter() >= 0
+          )
+        );
       allow update, delete: if false;
     }
 
