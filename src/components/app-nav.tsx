@@ -12,7 +12,8 @@ export function AppNav() {
   return (
     <nav className="flex flex-col gap-1">
       {LINKS.map((link) => {
-        const active = pathname === link.href;
+        const active =
+          pathname === link.href || pathname.startsWith(`${link.href}/`);
 
         return (
           <Link
