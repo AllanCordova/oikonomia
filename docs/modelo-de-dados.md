@@ -70,9 +70,10 @@ Lote adicionado ao estoque.
 
 | Campo | Tipo | Nota |
 | --- | --- | --- |
-| quantity | number | Quantidade que entrou |
+| quantity | number | Quantidade do movimento |
+| direction | `in` ou `out` | Entrada ou saída. O registro não pode ser alterado depois |
 | note | string | Opcional |
-| createdAt | timestamp | Quando entrou |
+| createdAt | timestamp | Quando foi lançado |
 | createdBy | string | UID de quem registrou |
 
 ## basketDistributions
