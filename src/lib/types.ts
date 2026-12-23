@@ -32,21 +32,34 @@ export type Loan = {
   status: LoanStatus;
 };
 
-export type BasketItem = {
+export type StaffRole = "church-admin" | "staff";
+
+export type StaffMember = {
   id: string;
-  name: string;
+  role: StaffRole;
+  email?: string;
+};
+
+export type BasketStock = {
+  available: number;
+};
+
+export type BasketBatchDirection = "in" | "out";
+
+export type BasketBatch = {
+  id: string;
   quantity: number;
-  unit: string;
-  updatedAt: string;
+  direction: BasketBatchDirection;
+  note?: string;
+  createdAt: Date;
 };
 
 export type BasketDistribution = {
   id: string;
-  personId: string;
-  distributedAt: string;
-  items: Array<{
-    basketItemId: string;
-    quantity: number;
-  }>;
-  notes?: string;
+  takenByName: string;
+  takenAt: Date;
+  quantity: number;
+  recipientName?: string;
+  phone?: string;
+  deleted: boolean;
 };
