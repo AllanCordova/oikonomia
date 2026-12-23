@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FirebaseStatus } from "@/components/firebase-status";
 import { MODULES } from "@/lib/modules";
 
 export default function HomePage() {
@@ -9,6 +10,9 @@ export default function HomePage() {
         Esqueleto do sistema da igreja. Cada módulo abaixo já tem rota própria e
         será ligado ao Firestore nas próximas etapas.
       </p>
+      <div className="mt-6">
+        <FirebaseStatus />
+      </div>
       <div className="mt-8 grid gap-4 md:grid-cols-2">
         {MODULES.map((module) => (
           <Link

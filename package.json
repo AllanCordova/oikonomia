@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "firebase:rules": "npx firebase deploy --only firestore:rules"
+    "firebase:rules": "npx -y firebase-tools@latest deploy --only firestore:rules",
+    "firebase:auth": "npx -y firebase-tools@latest deploy --only auth"
   },
   "dependencies": {
     "firebase": "^13.5.1",
