@@ -28,16 +28,18 @@ Sem as chaves do Firebase, o esqueleto abre em modo local para navegar pelas tel
 
 ## Configurar o Firebase
 
-1. Crie um projeto no [console do Firebase](https://console.firebase.google.com/).
-2. Adicione um app Web e copie a configuração para `.env.local`.
-3. Ative **Authentication > E-mail/senha**.
-4. Crie o Cloud Firestore em modo produção.
-5. Publique as regras deste repositório:
+O projeto já existe: `oikonomia-igreja`.
+
+1. Copie `.env.example` para `.env.local`.
+2. Preencha as chaves do app Web `oikonomia-web`.
+3. Crie o primeiro usuário em Authentication, com e-mail e senha.
+4. Publique Auth e regras se precisar atualizar o backend:
 
 ```bash
-npx firebase login
-npx firebase use --add
-npx firebase deploy --only firestore:rules
+npx -y firebase-tools@latest login
+npx -y firebase-tools@latest use oikonomia-igreja
+npm run firebase:auth
+npm run firebase:rules
 ```
 
 O plano gratuito Spark é suficiente para o volume da igreja. Detalhes em [docs/firebase.md](docs/firebase.md).

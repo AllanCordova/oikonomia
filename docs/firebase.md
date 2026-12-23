@@ -4,6 +4,18 @@
 
 O app precisa que vários computadores vejam os mesmos dados. O Firestore é a fonte única. O Authentication identifica quem pode entrar. O plano Spark atende o volume da igreja e não pausa o projeto depois de uma semana parada.
 
+## Projeto atual
+
+| Item | Valor |
+| --- | --- |
+| Project ID | `oikonomia-igreja` |
+| App Web | `oikonomia-web` |
+| Auth | e-mail e senha |
+| Firestore | Standard, `southamerica-east1` |
+| Console | https://console.firebase.google.com/project/oikonomia-igreja/overview |
+
+O arquivo `.firebaserc` aponta o CLI para esse projeto. As chaves do app Web ficam em `.env.local`, fora do Git.
+
 ## Serviços usados
 
 - Authentication com e-mail e senha
@@ -12,29 +24,34 @@ O app precisa que vários computadores vejam os mesmos dados. O Firestore é a f
 
 Hosting clássico e App Hosting ficam para a publicação. O desenvolvimento local usa `npm run dev`.
 
-## Criar o projeto
+## Configurar o ambiente local
 
-1. Abra o [console do Firebase](https://console.firebase.google.com/).
-2. Crie um projeto, por exemplo `oikonomia-igreja`.
-3. Adicione um app Web.
-4. Copie `apiKey`, `authDomain`, `projectId`, `storageBucket`, `messagingSenderId` e `appId` para `.env.local`.
-5. Em Authentication, ative E-mail/senha.
-6. Crie um usuário para cada pessoa que vai operar o sistema.
-7. Crie o Firestore. Prefira uma região próxima, como `southamerica-east1` quando estiver disponível no console.
+1. Copie `.env.example` para `.env.local`.
+2. Preencha as chaves com:
 
-## Variáveis
+```bash
+npx -y firebase-tools@latest apps:sdkconfig WEB <APP_ID> --project oikonomia-igreja
+```
 
-Veja `.env.example`. Todas começam com `NEXT_PUBLIC_` porque o SDK web roda no navegador.
+3. Reinicie `npm run dev`.
 
 Não coloque chave de conta de serviço no frontend.
 
-## Publicar as regras
+## Primeiro usuário
+
+O login do app só funciona depois que existir uma conta:
+
+1. Abra Authentication no console.
+2. Adicione um usuário com e-mail e senha.
+3. Entre em `/login`.
+
+## Publicar Auth e regras
 
 ```bash
-cp .firebaserc.example .firebaserc
-# edite o ID do projeto
-npx firebase login
-npx firebase deploy --only firestore:rules
+npx -y firebase-tools@latest login
+npx -y firebase-tools@latest use oikonomia-igreja
+npm run firebase:auth
+npm run firebase:rules
 ```
 
 Não deixe o Firestore em modo de teste. Esse modo abre leitura e escrita para qualquer pessoa.

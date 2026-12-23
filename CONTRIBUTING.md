@@ -10,7 +10,7 @@ Obrigado por ajudar no Oikonomia. Este guia vale para quem for alterar código, 
 4. Copie `.env.example` para `.env.local`.
 5. Rode `npm run dev`.
 
-Para só trabalhar nas telas, as chaves do Firebase podem ficar vazias. Para testar login e Firestore, preencha `.env.local` com um projeto de desenvolvimento.
+Para só trabalhar nas telas, as chaves do Firebase podem ficar vazias. Para testar login e Firestore, preencha `.env.local` com as chaves do projeto `oikonomia-igreja`.
 
 ## Fluxo sugerido
 
