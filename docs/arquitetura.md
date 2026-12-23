@@ -52,7 +52,9 @@ Quando um módulo passar a listar dados em tempo real, a lista vira Client Compo
 | `/livros` | Acervo |
 | `/emprestimos` | Empréstimos |
 | `/cestas` | Cestas básicas |
+| `/cestas/estoque` | Estoque de cestas |
 | `/aniversarios` | Aniversários |
+| `/admin` | Equipe e promoção de administrador |
 
 ## Hospedagem
 
