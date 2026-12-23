@@ -37,10 +37,12 @@ firestore.rules          regras de acesso
 | Camada | Tipo | Motivo |
 | --- | --- | --- |
 | `layout.tsx`, `page.tsx` | Server Component | HTML inicial, menos JavaScript |
-| `AuthProvider`, `LoginForm`, `AppShell` | Client Component | estado, evento, SDK do Firebase |
+| `AuthProvider`, `LoginForm`, `AppShell`, `AppHeader` | Client Component | estado, evento, SDK do Firebase |
 | `ModulePage` | Server Component | texto estático do esqueleto |
 
 Quando um módulo passar a listar dados em tempo real, a lista vira Client Component e a página continua Server Component.
+
+O layout interno tem um header fixo com o nome do app e a saída. A sidebar mostra um ícone em cada rota e pode ser recolhida: nesse estado fica só o ícone, e o nome da rota aparece no hover.
 
 ## Rotas
 
